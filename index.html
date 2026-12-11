@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>亮亮的一方天地</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <style>
+        :root{--bg-color:#F7F5F0;--surface-color:#FFF;--text-main:#2C241B;--text-sub:#8D7B68;--accent-primary:#A67C52;--accent-secondary:#EADCC9;--danger:#8B4513;--success:#556B2F;--font-title:'Noto Serif SC',serif;--font-body:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;--shadow-soft:0 10px 30px rgba(44,36,27,.05);--radius-lg:16px;--radius-sm:8px}
+        *{box-sizing:border-box;margin:0;padding:0;outline:none;-webkit-tap-highlight-color:transparent}
+        body{font-family:var(--font-body);background:var(--bg-color);color:var(--text-main);overflow-x:hidden;min-height:100vh;-webkit-font-smoothing:antialiased}
+        #splash-screen{position:fixed;top:0;left:0;width:100%;height:100%;z-index:9999;display:flex;flex-direction:column;justify-content:center;align-items:center;background:linear-gradient(to bottom,#FDFBF7,#F0EAE1);transition:opacity .8s ease}
+        .splash-img-wrapper{width:75%;max-width:300px;aspect-ratio:3/4;border-radius:20px;overflow:hidden;box-shadow:0 20px 50px rgba(166,124,82,.2);margin-bottom:30px;animation:breathe 4s infinite ease-in-out}
+        .splash-img-wrapper img{width:100%;height:100%;object-fit:cover}
+        @keyframes breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.02)}}
+        .splash-text h2{font-family:var(--font-title);font-size:2rem;color:var(--accent-primary);margin-bottom:10px;text-align:center}
+        .splash-text p{color:var(--text-sub);font-size:.9rem;text-align:center}
+        .tap-hint{margin-top:40px;font-size:.8rem;color:var(--text-sub);opacity:.7;animation:bounce 2s infinite;cursor:pointer}
+        @keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+        #login-overlay{position:fixed;top:0;left:0;width:100%;height:100%;background:var(--bg-color);z-index:9998;display:none;justify-content:center;align-items:center;opacity:0}
+        .login-card{width:90%;max-width:400px;background:var(--surface-color);padding:40px;border-radius:var(--radius-lg);box-shadow:var(--shadow-soft);text-align:center;border:1px solid rgba(166,124,82,.1)}
+        .login-title{font-family:var(--font-title);font-size:1.5rem;color:var(--text-main);margin-bottom:20px}
+        .q-text{font-size:.95rem;color:var(--text-sub);margin-bottom:25px;line-height:1.5}
+        .options-grid{display:grid;gap:10px}
+        .opt-btn{background:transparent;border:1px solid #E5DED6;padding:14px;border-radius:var(--radius-sm);color:var(--text-main);font-size:.9rem;cursor:pointer;transition:all .3s}
+        .opt-btn:hover{border-color:var(--accent-primary);background:#FFF9F5}
+        .input-field{width:100%;padding:14px;border:1px solid #E5DED6;border-radius:var(--radius-sm);font-size:1rem;letter-spacing:2px;text-align:center;margin-bottom:20px;background:#FAFAFA}
+        .submit-btn{width:100%;padding:14px;background:var(--accent-primary);color:#fff;border:none;border-radius:var(--radius-sm);font-weight:bold;cursor:pointer;transition:background .3s}
+        .submit-btn:hover{background:#8B653F}
+        .feedback-msg{margin-top:15px;font-size:.9rem;min-height:24px}
+        .err{color:var(--danger)}.ok{color:var(--success)}
+        .container{max-width:500px;margin:0 auto;padding:20px;padding-bottom:100px;display:none;opacity:0}
+        header{text-align:center;margin:30px 0}
+        h1.app-title{font-family:var(--font-title);font-size:2.2rem;color:var(--text-main);letter-spacing:1px}
+        .sub-date{font-size:.8rem;color:var(--text-sub);margin-top:5px;font-style:italic}
+        .timer-wrap{background:var(--surface-color);padding:25px;border-radius:var(--radius-lg);box-shadow:var(--shadow-soft);margin-bottom:30px;display:flex;justify-content:space-around;align-items:center;border:1px solid rgba(166,124,82,.05)}
+        .t-unit{text-align:center}.t-num{font-family:monospace;font-size:1.8rem;font-weight:bold;color:var(--accent-primary);line-height:1}.t-lbl{font-size:.7rem;color:var(--text-sub);margin-top:5px}
+        .section-block{margin-bottom:40px;animation:fadeInUp .6s ease-out both}
+        @keyframes fadeInUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+        .sec-header{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:15px;border-bottom:1px dashed #E5DED6;padding-bottom:8px}
+        .sec-title{font-family:var(--font-title);font-size:1.3rem;color:var(--text-main)}
+        .add-btn{font-size:.8rem;color:var(--accent-primary);cursor:pointer;font-weight:bold}
+        .video-container{background:var(--surface-color);border-radius:var(--radius-lg);overflow:hidden;box-shadow:var(--shadow-soft);margin-bottom:30px}
+        video{width:100%;display:block;max-height:300px;object-fit:contain;background:#000}
+        .banger-zone{background:var(--surface-color);padding:20px;border-radius:var(--radius-lg);text-align:center;box-shadow:var(--shadow-soft);display:flex;flex-direction:column;align-items:center}
+        .avatar-circle{width:100px;height:100px;border-radius:50%;border:4px solid var(--accent-secondary);margin-bottom:15px;cursor:pointer;overflow:hidden;transition:transform .1s}
+        .avatar-circle img{width:100%;height:100%;object-fit:cover}
+        .knock-counter{font-size:1.2rem;font-weight:bold;color:var(--accent-primary)}
+        .hint-txt{font-size:.8rem;color:var(--text-sub);margin-top:5px}
+        .food-scroll-area{display:flex;gap:15px;overflow-x:auto;padding-bottom:10px;scrollbar-width:none}
+        .food-card{min-width:200px;background:var(--surface-color);padding:15px;border-radius:var(--radius-sm);box-shadow:0 4px 10px rgba(0,0,0,.03);border-left:3px solid transparent;position:relative}
+        .food-card-img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:6px;margin-bottom:8px}
+        .food-img-row{display:flex;gap:4px;margin-bottom:8px;overflow-x:auto;scrollbar-width:none}
+        .food-img-thumb{width:60px;height:60px;object-fit:cover;border-radius:6px;flex-shrink:0}
+        .rank-badge{font-size:.7rem;font-weight:bold;padding:2px 6px;border-radius:4px;display:inline-block;margin-bottom:8px}
+        .r-la{background:#FFE4E1;color:#CD5C5C;border-left-color:#CD5C5C}.r-npc{background:#F0F0F0;color:#778899;border-left-color:#778899}.r-human{background:#E6E6FA;color:#483D8B;border-left-color:#483D8B}.r-top{background:#FFFACD;color:#B8860B;border-left-color:#B8860B}.r-hang{background:#FFDAB9;color:#D2691E;border-left-color:#D2691E;font-weight:900}
+        .f-name{font-size:1rem;font-weight:bold;margin-bottom:5px}.f-note{font-size:.8rem;color:var(--text-sub);line-height:1.4}
+        .del-item-btn{position:absolute;top:5px;right:5px;background:rgba(255,255,255,.8);border:none;color:#ccc;width:20px;height:20px;border-radius:50%;cursor:pointer;font-size:.8rem;display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .2s;z-index:5}
+        .food-card:hover .del-item-btn,.media-row:hover .del-item-btn,.abstract-card:hover .del-item-btn{opacity:1}
+        .feed-list{display:flex;flex-direction:column;gap:20px}
+        .feed-item{background:var(--surface-color);padding:20px;border-radius:var(--radius-lg);box-shadow:var(--shadow-soft);position:relative}
+        .feed-meta{font-size:.75rem;color:var(--text-sub);margin-bottom:10px;display:block}.feed-text{font-size:.95rem;margin-bottom:15px;line-height:1.6}
+        .feed-del{position:absolute;top:10px;right:10px;color:#ccc;cursor:pointer;font-size:.9rem}.feed-del:hover{color:red}
+        .media-row{background:var(--surface-color);padding:15px;border-radius:var(--radius-sm);margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;border:1px solid #F0EBE1;position:relative}
+        .m-info h4{font-size:1rem;margin-bottom:4px}.m-tag{font-size:.7rem;background:var(--accent-secondary);color:var(--accent-primary);padding:2px 6px;border-radius:4px;margin-right:8px}.m-rev{font-size:.8rem;color:var(--text-sub);margin-top:5px;font-style:italic}
+        .mood-panel{background:var(--surface-color);padding:20px;border-radius:var(--radius-lg);box-shadow:var(--shadow-soft)}
+        .emoji-picker{display:flex;justify-content:space-between;margin-bottom:15px}
+        .e-opt{font-size:1.8rem;cursor:pointer;opacity:.4;filter:grayscale(100%);transition:.2s}.e-opt.active{opacity:1;filter:grayscale(0);transform:scale(1.1)}
+        .m-input-row{display:flex;gap:10px}.m-input{flex:1;padding:10px;border:1px solid #EEE;border-radius:6px;background:#FAFAFA}
+        .diary-list{display:flex;flex-direction:column;gap:25px}
+        .diary-card{background:var(--surface-color);border-radius:var(--radius-lg);box-shadow:0 10px 40px rgba(44,36,27,.08);overflow:hidden;position:relative;transition:all .4s cubic-bezier(.175,.885,.32,1.275)}
+        .diary-card:hover{transform:translateY(-5px) scale(1.01)}
+        .card-header{background:linear-gradient(90deg,#FDFBF7,#F0EAE1);padding:12px 20px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid rgba(0,0,0,.03)}
+        .user-badge{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:bold;color:#fff;font-size:.8rem;box-shadow:0 2px 5px rgba(0,0,0,.1)}
+        .badge-liang{background:#A67C52}.badge-fang{background:#D2691E}
+        .card-date{font-size:.75rem;color:var(--text-sub);font-style:italic}
+        .card-body{padding:20px}.card-text{font-size:1rem;line-height:1.7;margin-bottom:15px;word-break:break-word}
+        .media-grid{display:grid;gap:8px;margin-top:15px}.media-single img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:8px}.media-multi{grid-template-columns:repeat(3,1fr)}.media-multi img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:6px}
+        .fab-container{position:fixed;bottom:90px;right:20px;z-index:90;width:56px;height:56px;border-radius:50%;background:var(--accent-primary);color:#fff;display:none;justify-content:center;align-items:center;box-shadow:0 8px 20px rgba(166,124,82,.4);cursor:pointer;transition:all .3s;animation:pulseFab 3s infinite}
+        .fab-container:active{transform:scale(.9)}
+        @keyframes pulseFab{0%{box-shadow:0 0 0 0 rgba(166,124,82,.4)}70%{box-shadow:0 0 0 15px rgba(166,124,82,0)}100%{box-shadow:0 0 0 0 rgba(166,124,82,0)}}
+        .file-preview-list{display:flex;gap:10px;margin-top:10px;flex-wrap:wrap}
+        .preview-item{position:relative;width:60px;height:60px;border-radius:8px;overflow:hidden;background:#eee}.preview-item img{width:100%;height:100%;object-fit:cover}
+        .remove-file-btn{position:absolute;top:2px;right:2px;background:red;color:#fff;border:none;width:16px;height:16px;line-height:16px;text-align:center;border-radius:50%;font-size:10px;cursor:pointer}
+        .bottom-nav{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);width:94%;max-width:420px;background:rgba(255,255,255,.92);backdrop-filter:blur(10px);border-radius:50px;box-shadow:0 10px 30px rgba(0,0,0,.1);display:none;justify-content:space-around;padding:10px 0;z-index:100;border:1px solid rgba(255,255,255,.5)}
+        .nav-i{color:var(--text-sub);text-decoration:none;font-size:.65rem;text-align:center;transition:.3s}.nav-i i{display:block;font-size:1.1rem;margin-bottom:2px}.nav-i.active{color:var(--accent-primary);transform:translateY(-3px)}
+        .modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:2000;display:none;justify-content:center;align-items:center;backdrop-filter:blur(2px)}.modal-bg.show{display:flex;animation:popIn .3s}
+        @keyframes popIn{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:scale(1)}}
+        .modal-box{background:#fff;width:90%;max-width:400px;padding:25px;border-radius:var(--radius-lg);max-height:85vh;overflow-y:auto}
+        .form-g{margin-bottom:15px}.form-label{display:block;font-size:.8rem;color:#888;margin-bottom:5px}.form-control{width:100%;padding:10px;border:1px solid #ddd;border-radius:6px;font-size:.9rem}
+        .btn-save{width:100%;padding:12px;background:var(--accent-primary);color:#fff;border:none;border-radius:6px;font-weight:bold;cursor:pointer}.btn-cancel{width:100%;padding:10px;background:#eee;color:#666;border:none;border-radius:6px;margin-top:10px;cursor:pointer}
+        .spinner{border:3px solid #f3f3f3;border-top:3px solid var(--accent-primary);border-radius:50%;width:20px;height:20px;animation:spin 1s linear infinite;display:inline-block;vertical-align:middle;margin-left:10px}
+        @keyframes spin{0%{transform:rotate(0)}100%{transform:rotate(360deg)}}
+        .loading-text{font-size:.8rem;color:#888;margin-top:10px;text-align:center}
+        #music-toggle{position:fixed;top:20px;right:20px;width:40px;height:40px;background:var(--surface-color);border-radius:50%;display:flex;justify-content:center;align-items:center;box-shadow:0 4px 15px rgba(0,0,0,.1);cursor:pointer;z-index:1000;transition:all .3s;border:1px solid #eee}
+        #music-toggle:hover{transform:scale(1.1)}#music-icon{color:var(--accent-primary);font-size:1.2rem}
+        .vinyl-spin{animation:vinylRotate 4s linear infinite}@keyframes vinylRotate{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+
+        /* === ABSTRACT COMPACT GRID === */
+        .abstract-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+        .abstract-card{background:var(--surface-color);border-radius:var(--radius-sm);box-shadow:var(--shadow-soft);overflow:hidden;position:relative}
+        .abstract-video{width:100%;aspect-ratio:9/16;max-height:220px;object-fit:cover;background:#000;display:block;cursor:pointer}
+        .abstract-body{padding:10px 12px}
+        .abstract-caption{font-size:.8rem;line-height:1.4;margin-bottom:8px;color:var(--text-main);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+        .abstract-actions{display:flex;gap:6px;align-items:center;margin-bottom:8px;flex-wrap:wrap}
+        .react-btn{display:flex;align-items:center;gap:3px;padding:4px 8px;border-radius:14px;border:1px solid #E5DED6;background:transparent;cursor:pointer;font-size:.7rem;color:var(--text-sub);transition:all .2s}
+        .react-btn:hover{border-color:var(--accent-primary);color:var(--accent-primary)}
+        .react-btn.active-like{background:#FFF3E0;border-color:#FF9800;color:#FF9800}
+        .react-btn.active-dislike{background:#FFEBEE;border-color:#E53935;color:#E53935}
+        .react-count{font-weight:bold}
+        .comment-section{border-top:1px solid #f0ebe1;padding-top:8px}
+        .comment-list{max-height:120px;overflow-y:auto;margin-bottom:8px}
+        .comment-item{display:flex;gap:6px;margin-bottom:6px;font-size:.75rem;align-items:baseline}
+        .comment-author{font-weight:bold;color:var(--accent-primary);white-space:nowrap;font-size:.7rem}
+        .comment-text{color:var(--text-main);line-height:1.4}
+        .comment-time{font-size:.65rem;color:#bbb;margin-left:auto;white-space:nowrap}
+        .comment-input-row{display:flex;gap:4px}
+        .comment-input{flex:1;padding:5px 8px;border:1px solid #eee;border-radius:14px;font-size:.75rem;background:#FAFAFA;min-width:0}
+        .comment-send{padding:5px 10px;background:var(--accent-primary);color:#fff;border:none;border-radius:14px;font-size:.7rem;cursor:pointer;white-space:nowrap}
+        .abstract-meta{display:flex;justify-content:space-between;align-items:center;padding:6px 12px;background:linear-gradient(90deg,#FDFBF7,#F0EAE1);font-size:.7rem;color:var(--text-sub)}
+        .abstract-expand-btn{display:block;width:100%;padding:4px;background:none;border:none;border-top:1px solid #f0ebe1;color:var(--accent-primary);font-size:.7rem;cursor:pointer}
+
+        /* === TODAY HEADLINES === */
+        .headlines-bar{background:var(--surface-color);border-radius:var(--radius-lg);box-shadow:var(--shadow-soft);padding:14px 18px;margin-bottom:30px;border-left:4px solid var(--accent-primary)}
+        .headlines-title{font-size:.85rem;font-weight:bold;color:var(--accent-primary);margin-bottom:8px;display:flex;align-items:center;gap:6px}
+        .headlines-list{display:flex;flex-direction:column;gap:4px;max-height:120px;overflow-y:auto}
+        .headline-item{font-size:.78rem;color:var(--text-sub);display:flex;align-items:center;gap:6px;padding:3px 0;border-bottom:1px dotted #f0ebe1}
+        .headline-item:last-child{border-bottom:none}
+        .headline-tag{font-size:.65rem;padding:1px 6px;border-radius:8px;background:var(--accent-secondary);color:var(--accent-primary);white-space:nowrap;font-weight:bold}
+        .headline-text{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+        .headline-time{font-size:.65rem;color:#ccc;white-space:nowrap}
+        .headlines-empty{font-size:.78rem;color:#ccc;text-align:center;padding:8px 0}
+
+        /* === LEADERBOARD === */
+        .leaderboard{background:var(--surface-color);border-radius:var(--radius-lg);box-shadow:var(--shadow-soft);padding:18px;margin-top:15px}
+        .lb-title{font-size:.9rem;font-weight:bold;color:var(--text-main);margin-bottom:12px;text-align:center}
+        .lb-row{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+        .lb-avatar{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:bold;color:#fff;font-size:.9rem;flex-shrink:0}
+        .lb-info{flex:1}
+        .lb-name{font-size:.85rem;font-weight:bold;color:var(--text-main)}
+        .lb-bar-wrap{height:8px;background:#f0ebe1;border-radius:4px;margin-top:4px;overflow:hidden}
+        .lb-bar{height:100%;border-radius:4px;transition:width .8s ease}
+        .lb-bar-liang{background:linear-gradient(90deg,#A67C52,#C9A87C)}
+        .lb-bar-fang{background:linear-gradient(90deg,#D2691E,#E8944A)}
+        .lb-count{font-size:1.1rem;font-weight:bold;color:var(--accent-primary);min-width:40px;text-align:right}
+        .lb-crown{font-size:1rem;margin-left:4px}
+
+        /* === WISHLIST === */
+        .wish-list{display:flex;flex-direction:column;gap:15px}
+        .wish-card{background:var(--surface-color);border-radius:var(--radius-lg);box-shadow:var(--shadow-soft);padding:20px;position:relative;transition:all .3s}
+        .wish-card.done{opacity:.6;background:#f9f9f5}
+        .wish-card.done .wish-title{text-decoration:line-through;color:#aaa}
+        .wish-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px}
+        .wish-type-tag{font-size:.7rem;padding:3px 10px;border-radius:12px;font-weight:bold}
+        .tag-buy{background:#E3F2FD;color:#1565C0}.tag-go{background:#E8F5E9;color:#2E7D32}.tag-eat{background:#FFF3E0;color:#E65100}.tag-other{background:#F3E5F5;color:#7B1FA2}
+        .wish-title{font-size:1.1rem;font-weight:bold;color:var(--text-main);margin-bottom:6px}
+        .wish-desc{font-size:.85rem;color:var(--text-sub);line-height:1.5;margin-bottom:12px}
+        .wish-footer{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+        .wish-status-btn{padding:6px 16px;border-radius:20px;border:none;font-size:.8rem;font-weight:bold;cursor:pointer;transition:all .2s}
+        .btn-pending{background:#FFF8E1;color:#F57F17;border:1px solid #FFE082}
+        .btn-done{background:#E8F5E9;color:#2E7D32;border:1px solid #A5D6A7}
+        .wish-author{font-size:.75rem;color:#bbb}
+        .wish-del{position:absolute;top:10px;right:10px;background:none;border:none;color:#ddd;cursor:pointer;font-size:.9rem}.wish-del:hover{color:red}
+
+        /* Video fullscreen overlay */
+        .video-overlay{position:fixed;inset:0;background:rgba(0,0,0,.9);z-index:3000;display:none;justify-content:center;align-items:center;flex-direction:column}
+        .video-overlay.show{display:flex}
+        .video-overlay video{max-width:95%;max-height:80vh;border-radius:12px}
+        .video-overlay-close{position:absolute;top:20px;right:20px;color:#fff;font-size:1.5rem;cursor:pointer;background:rgba(255,255,255,.2);width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:none}
+    </style>
+</head>
+<body>
+    <div id="splash-screen"><div class="splash-img-wrapper"><img src="./welcome.jpg" alt="Welcome"></div><div class="splash-text"><h2>Hi, Liangliang & Fangfang</h2><p>欢迎来到我们的私藏小世界</p></div><div class="tap-hint" onclick="goToLogin()"><i class="fas fa-hand-pointer"></i> 点击屏幕进入</div></div>
+    <div id="login-overlay"><div class="login-card"><h3 class="login-title">身份验证</h3><div id="q-container"></div><div id="answer-container" style="display:none"><input type="text" id="secret-input" class="input-field" placeholder="输入答案"><button class="submit-btn" onclick="checkAnswer()">解锁</button></div><div id="choice-container" style="display:none" class="options-grid"></div><div id="feedback-msg" class="feedback-msg"></div></div></div>
+
+    <div class="container" id="main-app">
+        <header><h1 class="app-title">亮亮的一方天地</h1><p class="sub-date">Since 2026.06.12</p></header>
+        <div class="timer-wrap"><div class="t-unit"><span class="t-num" id="t-days">000</span><br><span class="t-lbl">天</span></div><div class="t-unit"><span class="t-num" id="t-hours">00</span><br><span class="t-lbl">时</span></div><div class="t-unit"><span class="t-num" id="t-mins">00</span><br><span class="t-lbl">分</span></div><div class="t-unit"><span class="t-num" id="t-secs">00</span><br><span class="t-lbl">秒</span></div></div>
+
+        <!-- TODAY HEADLINES -->
+        <div class="headlines-bar" id="headlines-bar">
+            <div class="headlines-title"><i class="fas fa-bolt"></i> 今日要闻</div>
+            <div class="headlines-list" id="headlines-list"><div class="headlines-empty">今天还没有新动态哦~</div></div>
+        </div>
+
+        <section class="section-block"><div class="sec-header"><span class="sec-title">🎬 爱的影像</span></div><div class="video-container"><video controls playsinline poster="./welcome.jpg"><source src="./love.mp4" type="video/mp4"></video></div></section>
+        <section class="section-block"><div class="sec-header"><span class="sec-title">👋 敲敲脑袋</span></div><div class="banger-zone"><div class="avatar-circle" id="hit-area"><img src="./welcome2.jpg" alt="Avatar"></div><div class="knock-counter">已敲 <span id="k-count">0</span> 次</div><p class="hint-txt">拍照不好看？狂点它出气！</p></div></section>
+        <section class="section-block" id="sec-diary"><div class="sec-header"><span class="sec-title">📖 恋爱小事记</span><small style="color:#999;font-size:.8rem">我们一起书写回忆</small></div><div class="diary-list" id="list-diary"><div class="loading-text">翻阅记忆中...<div class="spinner"></div></div></div></section>
+        <section class="section-block" id="sec-abstract"><div class="sec-header"><span class="sec-title">🎭 抽象天地</span><span class="add-btn" onclick="openModal('modal-abstract');playSound('bling')">+ 投稿</span></div><div class="abstract-grid" id="list-abstract"><div class="loading-text" style="grid-column:1/-1">加载中...<div class="spinner"></div></div></div></section>
+        <section class="section-block" id="sec-wish"><div class="sec-header"><span class="sec-title">🌟 每周心愿单</span><span class="add-btn" onclick="openModal('modal-wish');playSound('bling')">+ 许愿</span></div><div class="wish-list" id="list-wish"><div class="loading-text">加载中...<div class="spinner"></div></div></div></section>
+        <section class="section-block" id="sec-food"><div class="sec-header"><span class="sec-title">🍜 探店榜单</span><span class="add-btn" onclick="openFoodModal();playSound('bling')">+ 添加</span></div><div class="food-scroll-area" id="list-food"><div class="loading-text">加载中...<div class="spinner"></div></div></div></section>
+        <section class="section-block" id="sec-life"><div class="sec-header"><span class="sec-title">📷 生活碎片</span><span class="add-btn" onclick="openModal('modal-life');playSound('bling')">+ 记录</span></div><div class="feed-list" id="list-life"><div class="loading-text">加载中...<div class="spinner"></div></div></div></section>
+        <section class="section-block" id="sec-media"><div class="sec-header"><span class="sec-title">📚 精神食粮</span><span class="add-btn" onclick="openModal('modal-media');playSound('bling')">+ 推荐</span></div><div id="list-media"><div class="loading-text">加载中...<div class="spinner"></div></div></div></section>
+        <section class="section-block" id="sec-mood">
+            <div class="sec-header"><span class="sec-title">❤️ 今日心情</span></div>
+            <div class="mood-panel">
+                <div class="emoji-picker"><div class="e-opt" data-val="happy">😄</div><div class="e-opt" data-val="calm">😇</div><div class="e-opt" data-val="sad">😢</div><div class="e-opt" data-val="angry">😡</div><div class="e-opt" data-val="tired">😴</div></div>
+                <div style="display:flex;justify-content:center;gap:20px;margin-bottom:12px">
+                    <label style="cursor:pointer;display:flex;align-items:center;gap:5px;font-size:.85rem"><input type="radio" name="mood-author" value="liang" checked><span style="background:#A67C52;color:#fff;padding:2px 8px;border-radius:4px;font-size:.75rem">亮亮</span></label>
+                    <label style="cursor:pointer;display:flex;align-items:center;gap:5px;font-size:.85rem"><input type="radio" name="mood-author" value="fang"><span style="background:#D2691E;color:#fff;padding:2px 8px;border-radius:4px;font-size:.75rem">方方</span></label>
+                </div>
+                <div class="m-input-row"><input type="text" id="mood-text" class="m-input" placeholder="说点什么..."><button class="btn-save" style="width:auto;padding:0 20px" onclick="saveMood();playSound('bling')">打卡</button></div>
+                <p style="font-size:.75rem;color:#888;margin-top:10px;text-align:right" id="last-mood-log"></p>
+            </div>
+            <!-- LEADERBOARD -->
+            <div class="leaderboard" id="leaderboard">
+                <div class="lb-title">🏆 打卡排行榜</div>
+                <div id="lb-content"></div>
+            </div>
+        </section>
+    </div>
+
+    <div class="fab-container" id="fab-diary" onclick="openDiaryModal()"><i class="fas fa-feather-alt" style="font-size:1.5rem"></i></div>
+    <nav class="bottom-nav" id="bottom-nav">
+        <a href="#sec-diary" class="nav-i active" onclick="scrollToSec('sec-diary');playSound('bling')"><i class="fas fa-book"></i>小事记</a>
+        <a href="#sec-abstract" class="nav-i" onclick="scrollToSec('sec-abstract');playSound('bling')"><i class="fas fa-theater-masks"></i>抽象</a>
+        <a href="#sec-wish" class="nav-i" onclick="scrollToSec('sec-wish');playSound('bling')"><i class="fas fa-star"></i>心愿</a>
+        <a href="#sec-food" class="nav-i" onclick="scrollToSec('sec-food');playSound('bling')"><i class="fas fa-utensils"></i>美食</a>
+        <a href="#sec-mood" class="nav-i" onclick="scrollToSec('sec-mood');playSound('bling')"><i class="fas fa-heart"></i>心情</a>
+    </nav>
+
+    <!-- VIDEO OVERLAY -->
+    <div class="video-overlay" id="video-overlay" onclick="closeVideoOverlay(event)">
+        <button class="video-overlay-close" onclick="document.getElementById('video-overlay').classList.remove('show')">×</button>
+        <video id="overlay-video" controls playsinline></video>
+    </div>
+
+    <!-- ALL MODALS -->
+    <div class="modal-bg" id="modal-food"><div class="modal-box"><h3 style="margin-bottom:15px">新增美食</h3><div class="form-g"><label class="form-label">名称</label><input type="text" id="f-name" class="form-control"></div><div class="form-g"><label class="form-label">评级</label><select id="f-rate" class="form-control"><option value="la">💩 拉完了</option><option value="npc">👾 NPC</option><option value="human">👑 人上人</option><option value="top">🔥 顶级</option><option value="hang">🏆 夯</option></select></div><div class="form-g"><label class="form-label">备注</label><textarea id="f-note" class="form-control" rows="2"></textarea></div><div class="form-g"><label class="form-label">上传美食照片 (可选，最多3张)</label><input type="file" id="f-files" accept="image/*" multiple style="display:none" onchange="handleFoodFiles(this)"><button class="btn-cancel" style="width:auto;padding:8px 15px;background:#f0f0f0;color:#666" onclick="document.getElementById('f-files').click()"><i class="fas fa-camera"></i> 选择图片</button><div class="file-preview-list" id="food-file-previews"></div></div><button class="btn-save" onclick="submitFood()">保存并同步</button><button class="btn-cancel" onclick="closeModal('modal-food')">取消</button></div></div>
+    <div class="modal-bg" id="modal-life"><div class="modal-box"><h3 style="margin-bottom:15px">发布动态</h3><div class="form-g"><label class="form-label">文字</label><textarea id="l-text" class="form-control" rows="3"></textarea></div><button class="btn-save" onclick="submitLife()">发布并同步</button><button class="btn-cancel" onclick="closeModal('modal-life')">取消</button></div></div>
+    <div class="modal-bg" id="modal-media"><div class="modal-box"><h3 style="margin-bottom:15px">推荐好书/剧</h3><div class="form-g"><label class="form-label">类型</label><select id="m-type" class="form-control"><option>电影</option><option>书籍</option><option>文章</option></select></div><div class="form-g"><label class="form-label">标题</label><input type="text" id="m-title" class="form-control"></div><div class="form-g"><label class="form-label">短评</label><textarea id="m-rev" class="form-control" rows="2"></textarea></div><button class="btn-save" onclick="submitMedia()">提交并同步</button><button class="btn-cancel" onclick="closeModal('modal-media')">取消</button></div></div>
+    <div class="modal-bg" id="modal-diary"><div class="modal-box"><h3 style="margin-bottom:15px;display:flex;align-items:center;gap:10px"><i class="fas fa-pen-nib" style="color:var(--accent-primary)"></i> 此刻的心情</h3><div class="form-g" style="display:flex;justify-content:center;gap:20px;margin-bottom:15px"><label style="cursor:pointer;display:flex;align-items:center;gap:5px"><input type="radio" name="author" value="liang" checked><span style="background:#A67C52;color:#fff;padding:2px 8px;border-radius:4px;font-size:.8rem">我是亮亮</span></label><label style="cursor:pointer;display:flex;align-items:center;gap:5px"><input type="radio" name="author" value="fang"><span style="background:#D2691E;color:#fff;padding:2px 8px;border-radius:4px;font-size:.8rem">我是方方</span></label></div><div class="form-g"><label class="form-label">文字记录</label><textarea id="d-text" class="form-control" rows="4" placeholder="今天发生了什么甜甜的事？"></textarea></div><div class="form-g"><label class="form-label">添加照片 (可选，最多3张)</label><input type="file" id="d-files" accept="image/*" multiple style="display:none" onchange="handleDiaryFiles(this)"><button class="btn-cancel" style="width:auto;padding:8px 15px;background:#f0f0f0;color:#666" onclick="document.getElementById('d-files').click()"><i class="fas fa-plus-circle"></i> 选择图片</button><div class="file-preview-list" id="file-previews"></div></div><button class="btn-save" onclick="submitDiary()" style="margin-top:10px">封存这一刻 ✨</button><button class="btn-cancel" onclick="closeModal('modal-diary')">取消</button></div></div>
+    <div class="modal-bg" id="modal-abstract"><div class="modal-box"><h3 style="margin-bottom:15px">🎭 发布抽象作品</h3><div class="form-g" style="display:flex;justify-content:center;gap:20px;margin-bottom:15px"><label style="cursor:pointer;display:flex;align-items:center;gap:5px"><input type="radio" name="ab-author" value="liang" checked><span style="background:#A67C52;color:#fff;padding:2px 8px;border-radius:4px;font-size:.8rem">亮亮</span></label><label style="cursor:pointer;display:flex;align-items:center;gap:5px"><input type="radio" name="ab-author" value="fang"><span style="background:#D2691E;color:#fff;padding:2px 8px;border-radius:4px;font-size:.8rem">方方</span></label></div><div class="form-g"><label class="form-label">配文 / 吐槽</label><textarea id="ab-caption" class="form-control" rows="2" placeholder="说点什么..."></textarea></div><div class="form-g"><label class="form-label">上传短视频 (建议10秒内，≤5MB)</label><input type="file" id="ab-video" accept="video/mp4,video/webm" style="display:none" onchange="previewAbstractVideo(this)"><button class="btn-cancel" style="width:auto;padding:8px 15px;background:#f0f0f0;color:#666" onclick="document.getElementById('ab-video').click()"><i class="fas fa-video"></i> 选择视频</button><div id="ab-video-preview" style="margin-top:10px"></div></div><button class="btn-save" onclick="submitAbstract()">发布到抽象天地 🎭</button><button class="btn-cancel" onclick="closeModal('modal-abstract')">取消</button></div></div>
+    <div class="modal-bg" id="modal-wish"><div class="modal-box"><h3 style="margin-bottom:15px">🌟 许个愿望</h3><div class="form-g" style="display:flex;justify-content:center;gap:20px;margin-bottom:15px"><label style="cursor:pointer;display:flex;align-items:center;gap:5px"><input type="radio" name="wish-author" value="liang" checked><span style="background:#A67C52;color:#fff;padding:2px 8px;border-radius:4px;font-size:.8rem">亮亮</span></label><label style="cursor:pointer;display:flex;align-items:center;gap:5px"><input type="radio" name="wish-author" value="fang"><span style="background:#D2691E;color:#fff;padding:2px 8px;border-radius:4px;font-size:.8rem">方方</span></label></div><div class="form-g"><label class="form-label">类型</label><select id="wish-type" class="form-control"><option value="buy">🛒 想买的东西</option><option value="go">✈️ 想去的地方</option><option value="eat">🍰 想吃的美食</option><option value="other">💡 其他愿望</option></select></div><div class="form-g"><label class="form-label">标题</label><input type="text" id="wish-title" class="form-control" placeholder="比如：一起去迪士尼！"></div><div class="form-g"><label class="form-label">补充说明 (可选)</label><textarea id="wish-desc" class="form-control" rows="2" placeholder="预算、时间、链接等"></textarea></div><button class="btn-save" onclick="submitWish()">加入心愿单 ✨</button><button class="btn-cancel" onclick="closeModal('modal-wish')">取消</button></div></div>
+
+    <audio id="bgm-player" loop preload="auto"><source src="./bgm.mp3" type="audio/mpeg"></audio>
+    <div id="music-toggle" onclick="toggleMusic()" title="播放/暂停背景音乐"><i class="fas fa-record-vinyl" id="music-icon"></i></div>
+
+    <script>
+        const SUPABASE_URL='https://gabljcsfokpprcftpduc.supabase.co';
+        const SUPABASE_ANON_KEY='sb_publishable_t2oXS2YaKEOe86Po0kW-ZQ_MeDAoS3p';
+        const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+        let appData={foods:[],life:[],media:[],moods:[],diaries:[],abstracts:[],wishes:[]};
+        let knockCount=parseInt(localStorage.getItem('warm_knocks'))||0;
+        const START_DATE=new Date("2026-06-12T12:00:00");
+        let tempDiaryImages=[],tempAbstractVideo=null,tempFoodImages=[];
+
+        const QUESTIONS=[{type:'input',q:"请输入我们相识的那天 (MMDD)",a:"0612"},{type:'choice',q:"亮亮最喜欢模仿什么动物？",opts:[{l:"A. 小脑斧 🐅",v:"A"},{l:"B. 大象 🐘",v:"B"},{l:"C. 大猩猩 🦍",v:"C"},{l:"D. Vegetable 🥬",v:"D"}],correct:"C"},{type:'choice',q:"亮亮的拍照水平怎么样？",opts:[{l:"A. 夯",v:"A"},{l:"B. NPC",v:"B"},{l:"C. 拉完了",v:"C"}],correct:"C"},{type:'any',q:"新的一天我们将...",opts:[{l:"A. 越来越好看 ✨",fb:"自信最美！"},{l:"B. 健康 Happy 💪",fb:"身体棒棒！"},{l:"C. 好运连连 🍀",fb:"锦鲤附体！"},{l:"D. 不长痘 🚫🍔",fb:"愿望达成！"}]}];
+        let curQ=QUESTIONS[Math.floor(Math.random()*QUESTIONS.length)];
+
+        const audioCtx=new(window.AudioContext||window.webkitAudioContext)();
+        function playSound(t){if(audioCtx.state==='suspended')audioCtx.resume();const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.connect(g);g.connect(audioCtx.destination);if(t==='bling'){o.type='sine';o.frequency.setValueAtTime(800,audioCtx.currentTime);o.frequency.exponentialRampToValueAtTime(1200,audioCtx.currentTime+.1);g.gain.setValueAtTime(.1,audioCtx.currentTime);g.gain.exponentialRampToValueAtTime(.01,audioCtx.currentTime+.3);o.start();o.stop(audioCtx.currentTime+.3)}else if(t==='punch'){o.type='triangle';o.frequency.setValueAtTime(150,audioCtx.currentTime);o.frequency.exponentialRampToValueAtTime(60,audioCtx.currentTime+.1);g.gain.setValueAtTime(.3,audioCtx.currentTime);g.gain.exponentialRampToValueAtTime(.01,audioCtx.currentTime+.15);o.start();o.stop(audioCtx.currentTime+.15)}}
+        const bgmPlayer=document.getElementById('bgm-player');let isPlayingBgm=false;
+        function toggleMusic(){if(isPlayingBgm){bgmPlayer.pause();document.getElementById('music-icon').className='fas fa-play';document.getElementById('music-icon').classList.remove('vinyl-spin')}else{bgmPlayer.play().then(()=>{document.getElementById('music-icon').className='fas fa-pause';document.getElementById('music-icon').classList.add('vinyl-spin')}).catch(e=>console.log("Autoplay blocked"))}isPlayingBgm=!isPlayingBgm}
+
+        // DATA
+        async function loadAllData(){try{const{data,error}=await sb.from('memories').select('*').order('created_at',{ascending:true});if(error)throw error;appData={foods:[],life:[],media:[],moods:[],diaries:[],abstracts:[],wishes:[]};data.forEach(item=>{const c=item.content;c.dbId=item.id;switch(item.type){case'food':appData.foods.push(c);break;case'life':appData.life.push(c);break;case'media':appData.media.push(c);break;case'mood':appData.moods.push(c);break;case'diary':appData.diaries.push(c);break;case'abstract':appData.abstracts.push(c);break;case'wish':appData.wishes.push(c);break}});return true}catch(err){console.error(err);alert("云端连接失败："+err.message);return false}}
+        async function saveToCloud(type,payload){try{const{error}=await sb.from('memories').insert([{type,content:payload}]);if(error)throw error;showToast("☁️ 已同步到云端");await loadAllData();renderAll();return true}catch(err){alert("保存失败："+err.message);return false}}
+        async function deleteFromCloud(dbId){if(!confirm("确定要删除吗？"))return;try{const{error}=await sb.from('memories').delete().eq('id',dbId);if(error)throw error;showToast("🗑️ 已删除");await loadAllData();renderAll()}catch(err){alert("删除失败："+err.message)}}
+        async function updateCloud(dbId,content){try{const{error}=await sb.from('memories').update({content}).eq('id',dbId);if(error)throw error;await loadAllData();renderAll();return true}catch(err){alert("操作失败："+err.message);return false}}
+
+        // FLOW
+        function goToLogin(){document.getElementById('splash-screen').style.opacity='0';setTimeout(()=>{document.getElementById('splash-screen').style.display='none';const lo=document.getElementById('login-overlay');lo.style.display='flex';gsap.to(lo,{opacity:1,duration:.5});renderQuestion()},800)}
+        function renderQuestion(){const qc=document.getElementById('q-container'),ac=document.getElementById('answer-container'),cc=document.getElementById('choice-container');qc.innerHTML=`<p class="q-text">${curQ.q}</p>`;document.getElementById('feedback-msg').innerText='';if(curQ.type==='input'){ac.style.display='block';cc.style.display='none'}else{ac.style.display='none';cc.style.display='grid';cc.innerHTML='';curQ.opts.forEach(opt=>{const btn=document.createElement('button');btn.className='opt-btn';btn.innerText=opt.l;btn.onclick=()=>{playSound('bling');handleChoice(opt.v||opt.fb)};cc.appendChild(btn)})}}
+        function checkAnswer(){const val=document.getElementById('secret-input').value.trim();if(val.toLowerCase()===curQ.a)unlockAndSync();else showErr("答案不对哦~")}
+        function handleChoice(v){if(curQ.type==='any'){showOk(v);setTimeout(unlockAndSync,1000)}else{if(v===curQ.correct)unlockAndSync();else showErr("选错啦，再想想？")}}
+        function showErr(msg){const fm=document.getElementById('feedback-msg');fm.innerText=msg;fm.className='feedback-msg err';gsap.fromTo(fm,{x:-10},{x:10,duration:.1,yoyo:true,repeat:3})}
+        function showOk(msg){const fm=document.getElementById('feedback-msg');fm.innerText=msg;fm.className='feedback-msg ok'}
+        async function unlockAndSync(){sessionStorage.setItem('authed','true');const lo=document.getElementById('login-overlay');lo.innerHTML='<div style="text-align:center"><div class="spinner"></div><br><p style="color:#888;font-size:.8rem;margin-top:10px">正在连接云端...</p></div>';const ok=await loadAllData();if(ok){gsap.to(lo,{opacity:0,onComplete:()=>{lo.style.display='none';enterApp()}})}else{lo.innerHTML='<p style="color:red;padding:20px;text-align:center">连接失败</p><button class="submit-btn" style="margin-top:10px" onclick="location.reload()">刷新重试</button>'}}
+        function enterApp(){const app=document.getElementById('main-app'),nav=document.getElementById('bottom-nav'),fab=document.getElementById('fab-diary');app.style.display='block';nav.style.display='flex';fab.style.display='flex';gsap.to(app,{opacity:1,duration:.8});initTimer();initHeadBanger();setupMoodListeners();renderAll();setInterval(async()=>{await loadAllData();renderAll()},30000)}
+        window.onload=()=>{if(sessionStorage.getItem('authed')==='true'){document.getElementById('splash-screen').style.display='none';document.getElementById('login-overlay').style.display='none';loadAllData().then(()=>enterApp())}};
+
+        // RENDER ALL
+        function renderAll(){renderHeadlines();renderDiaries();renderAbstract();renderWishes();renderFoods();renderLife();renderMedia();renderMoods();renderLeaderboard();document.getElementById('k-count').innerText=knockCount}
+        function initTimer(){setInterval(()=>{const diff=new Date()-START_DATE;if(diff>0){document.getElementById('t-days').innerText=Math.floor(diff/864e5).toString().padStart(3,'0');document.getElementById('t-hours').innerText=Math.floor((diff%864e5)/36e5).toString().padStart(2,'0');document.getElementById('t-mins').innerText=Math.floor((diff%36e5)/6e4).toString().padStart(2,'0');document.getElementById('t-secs').innerText=Math.floor((diff%6e4)/1e3).toString().padStart(2,'0')}},1000)}
+        function initHeadBanger(){const area=document.getElementById('hit-area');area.addEventListener('click',()=>{knockCount++;localStorage.setItem('warm_knocks',knockCount);document.getElementById('k-count').innerText=knockCount;gsap.fromTo(area,{scale:.8},{scale:1,duration:.3,ease:"elastic.out(1,0.3)"});if(navigator.vibrate)navigator.vibrate(50);playSound('punch')})}
+
+        // === TODAY HEADLINES ===
+        function renderHeadlines(){
+            const c=document.getElementById('headlines-list');
+            const today=new Date().toDateString();
+            const all=[];
+            const tagMap={diary:'📖小事记',abstract:'🎭抽象',wish:'🌟心愿',food:'🍜美食',life:'📷日常',media:'📚荐读',mood:'❤️心情'};
+            const textFn={diary:i=>i.content||'[图片]',abstract:i=>i.caption||'[视频]',wish:i=>i.title,food:i=>i.name,life:i=>i.text,media:i=>i.title,mood:i=>(i.author==='liang'?'亮亮':'方方')+'打卡了'+({happy:'😄',calm:'😇',sad:'😢',angry:'😡',tired:'😴'}[i.mood]||'')};
+            for(const[type,arr]of Object.entries(appData)){
+                arr.forEach(i=>{
+                    const ts=i.timestamp?new Date(i.timestamp):null;
+                    if(ts&&ts.toDateString()===today){
+                        all.push({type,text:(textFn[type]||(()=>'新条目'))(i),time:ts});
+                    }
+                });
+            }
+            all.sort((a,b)=>b.time-a.time);
+            if(!all.length){c.innerHTML='<div class="headlines-empty">今天还没有新动态哦~</div>';return}
+            c.innerHTML=all.slice(0,8).map(h=>`<div class="headline-item"><span class="headline-tag">${tagMap[h.type]||h.type}</span><span class="headline-text">${h.text}</span><span class="headline-time">${h.time.toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'})}</span></div>`).join('');
+        }
+
+        // === LEADERBOARD ===
+        function renderLeaderboard(){
+            const c=document.getElementById('lb-content');
+            let lc=0,fc=0;
+            appData.moods.forEach(m=>{if(m.author==='fang')fc++;else lc++});
+            const max=Math.max(lc,fc,1);
+            const lWin=lc>=fc,fWin=fc>lc;
+            c.innerHTML=`
+                <div class="lb-row"><div class="lb-avatar" style="background:#A67C52">L</div><div class="lb-info"><div class="lb-name">亮亮 ${lWin&&lc>0?'<span class="lb-crown">👑</span>':''}</div><div class="lb-bar-wrap"><div class="lb-bar lb-bar-liang" style="width:${(lc/max)*100}%"></div></div></div><div class="lb-count">${lc}次</div></div>
+                <div class="lb-row"><div class="lb-avatar" style="background:#D2691E">F</div><div class="lb-info"><div class="lb-name">方方 ${fWin?'<span class="lb-crown">👑</span>':''}</div><div class="lb-bar-wrap"><div class="lb-bar lb-bar-fang" style="width:${(fc/max)*100}%"></div></div></div><div class="lb-count">${fc}次</div></div>
+                <p style="text-align:center;font-size:.7rem;color:#bbb;margin-top:8px">${lc+fc===0?'还没有人打卡，快来抢沙发！':lc===fc?'势均力敌！继续加油 💪':lWin?'亮亮领先！方方快追 🔥':'方方领先！亮亮快追 🔥'}</p>`;
+        }
+
+        // DIARY
+        function renderDiaries(){const c=document.getElementById('list-diary');c.innerHTML='';if(!appData.diaries.length){c.innerHTML='<div style="text-align:center;padding:40px;color:#aaa">还没有故事呢<br>快按一下右下角的羽毛笔吧！</div>';return}[...appData.diaries].reverse().forEach(item=>{const isL=item.author==='liang';let mh='';if(item.images&&item.images.length>0){if(item.images.length===1)mh=`<div class="media-single"><img src="${item.images[0]}"></div>`;else mh=`<div class="media-grid media-multi">${item.images.map(i=>`<img src="${i}">`).join('')}</div>`}const div=document.createElement('div');div.className='diary-card';div.style.opacity='0';div.style.transform='translateY(30px)';div.innerHTML=`<button class="del-item-btn" style="opacity:.5" onclick="deleteFromCloud('${item.dbId}')">×</button><div class="card-header"><div style="display:flex;align-items:center;gap:10px"><div class="user-badge ${isL?'badge-liang':'badge-fang'}">${isL?'L':'F'}</div><span style="font-weight:bold;font-size:.9rem">${isL?'亮亮':'方方'}</span></div><span class="card-date">${new Date(item.timestamp).toLocaleString('zh-CN',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})}</span></div><div class="card-body">${item.content?`<p class="card-text">${item.content.replace(/\n/g,'<br>')}</p>`:''}${mh}</div>`;c.appendChild(div);setTimeout(()=>gsap.to(div,{opacity:1,y:0,duration:.6,ease:"back.out(1.7)"}),50)})}
+        function openDiaryModal(){document.getElementById('modal-diary').classList.add('show');playSound('bling');document.getElementById('d-text').value='';document.getElementById('file-previews').innerHTML='';tempDiaryImages=[];document.querySelector('input[name="author"][value="liang"]').checked=true}
+        async function handleDiaryFiles(input){const files=Array.from(input.files),container=document.getElementById('file-previews');for(const file of files){if(tempDiaryImages.length>=3){alert("最多3张图哦~");break}try{const base64=await compressImage(file,600,.7);const idx=tempDiaryImages.length;tempDiaryImages.push(base64);const el=document.createElement('div');el.className='preview-item';el.innerHTML=`<img src="${base64}"><button class="remove-file-btn" onclick="tempDiaryImages.splice(${idx},1);this.parentElement.remove()">×</button>`;container.appendChild(el)}catch(e){console.error(e)}}input.value=''}
+        function compressImage(file,maxW,q){return new Promise((res,rej)=>{const r=new FileReader();r.onload=e=>{const img=new Image();img.onload=()=>{const cv=document.createElement('canvas');let w=img.width,h=img.height;if(w>maxW){h=h*maxW/w;w=maxW}cv.width=w;cv.height=h;cv.getContext('2d').drawImage(img,0,0,w,h);res(cv.toDataURL('image/jpeg',q))};img.src=e.target.result};r.onerror=rej;r.readAsDataURL(file)})}
+        async function submitDiary(){const text=document.getElementById('d-text').value.trim(),author=document.querySelector('input[name="author"]:checked').value;if(!text&&!tempDiaryImages.length){alert("写点什么或选张图吧！");return}const btn=event.target;btn.disabled=true;btn.innerText="封装中...";const ok=await saveToCloud('diary',{id:Date.now(),timestamp:Date.now(),author,content:text,images:tempDiaryImages});if(ok){closeModal('modal-diary');playSound('bling')}btn.disabled=false;btn.innerText="封存这一刻 ✨"}
+
+        // ABSTRACT (compact grid)
+        function previewAbstractVideo(input){const file=input.files[0];if(!file)return;if(file.size>5*1024*1024){alert("视频太大啦！请控制在5MB以内");input.value='';return}const reader=new FileReader();reader.onload=e=>{tempAbstractVideo=e.target.result;document.getElementById('ab-video-preview').innerHTML=`<video src="${tempAbstractVideo}" controls style="width:100%;max-height:200px;border-radius:8px"></video><p style="font-size:.75rem;color:#888;margin-top:5px">${(file.size/1024/1024).toFixed(1)}MB ✓</p>`};reader.readAsDataURL(file)}
+        async function submitAbstract(){const caption=document.getElementById('ab-caption').value.trim(),author=document.querySelector('input[name="ab-author"]:checked').value;if(!tempAbstractVideo&&!caption){alert("至少传个视频或写句话吧！");return}const btn=event.target;btn.disabled=true;btn.innerText="上传中...";const ok=await saveToCloud('abstract',{id:Date.now(),timestamp:Date.now(),author,caption,video:tempAbstractVideo,likes:[],dislikes:[],comments:[]});if(ok){closeModal('modal-abstract');document.getElementById('ab-caption').value='';document.getElementById('ab-video-preview').innerHTML='';tempAbstractVideo=null;playSound('bling')}btn.disabled=false;btn.innerText="发布到抽象天地 🎭"}
+        function openVideoOverlay(src){const ov=document.getElementById('video-overlay'),v=document.getElementById('overlay-video');v.src=src;ov.classList.add('show');v.play()}
+        function closeVideoOverlay(e){if(e.target===document.getElementById('video-overlay')){document.getElementById('video-overlay').classList.remove('show');document.getElementById('overlay-video').pause()}}
+        function renderAbstract(){const c=document.getElementById('list-abstract');c.innerHTML='';if(!appData.abstracts.length){c.innerHTML='<div style="text-align:center;padding:30px;color:#aaa;grid-column:1/-1">还没有抽象作品<br>快来投稿！</div>';return}[...appData.abstracts].reverse().forEach(item=>{const isL=item.author==='liang',lc=(item.likes||[]).length,dc=(item.dislikes||[]).length,ml=(item.likes||[]).includes('me'),md=(item.dislikes||[]).includes('me');const cmh=(item.comments||[]).slice(-3).map(cm=>`<div class="comment-item"><span class="comment-author">${cm.author==='liang'?'亮':'方'}</span><span class="comment-text">${cm.text}</span></div>`).join('');const div=document.createElement('div');div.className='abstract-card';div.innerHTML=`<button class="del-item-btn" style="opacity:.4" onclick="deleteFromCloud('${item.dbId}')">×</button>${item.video?`<video class="abstract-video" muted playsinline preload="metadata" onclick="openVideoOverlay('${item.video.substring(0,50)}...'?'${item.video}':'${item.video}')"><source src="${item.video}" type="video/mp4"></video>`:''}<div class="abstract-meta"><span>${isL?'🟤亮':'🟠方'}</span><span>${new Date(item.timestamp).toLocaleString('zh-CN',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})}</span></div><div class="abstract-body">${item.caption?`<p class="abstract-caption">${item.caption}</p>`:''}<div class="abstract-actions"><button class="react-btn ${ml?'active-like':''}" onclick="toggleReaction('${item.dbId}','like')"><i class="fas fa-thumbs-up"></i><span class="react-count">${lc}</span></button><button class="react-btn ${md?'active-dislike':''}" onclick="toggleReaction('${item.dbId}','dislike')"><i class="fas fa-thumbs-down"></i><span class="react-count">${dc}</span></button></div><div class="comment-section"><div class="comment-list">${cmh||''}</div><div class="comment-input-row"><select id="cm-author-${item.dbId}" style="padding:3px;border:1px solid #eee;border-radius:10px;font-size:.65rem;width:42px"><option value="liang">亮</option><option value="fang">方</option></select><input type="text" class="comment-input" id="cm-text-${item.dbId}" placeholder="评论..." onkeydown="if(event.key==='Enter')addComment('${item.dbId}')"><button class="comment-send" onclick="addComment('${item.dbId}')">↑</button></div></div></div>`;c.appendChild(div)})}
+        async function toggleReaction(dbId,type){const item=appData.abstracts.find(a=>a.dbId==dbId);if(!item)return;const f=type==='like'?'likes':'dislikes',op=type==='like'?'dislikes':'likes';if(!item[f])item[f]=[];if(!item[op])item[op]=[];const idx=item[f].indexOf('me');if(idx>-1)item[f].splice(idx,1);else{item[f].push('me');const oi=item[op].indexOf('me');if(oi>-1)item[op].splice(oi,1)}await updateCloud(dbId,item);playSound('bling')}
+        async function addComment(dbId){const te=document.getElementById('cm-text-'+dbId),ae=document.getElementById('cm-author-'+dbId),text=te.value.trim();if(!text)return;const item=appData.abstracts.find(a=>a.dbId==dbId);if(!item)return;if(!item.comments)item.comments=[];item.comments.push({author:ae.value,text,time:Date.now()});await updateCloud(dbId,item);te.value='';playSound('bling')}
+
+        // WISHLIST
+        async function submitWish(){const title=document.getElementById('wish-title').value.trim(),type=document.getElementById('wish-type').value,desc=document.getElementById('wish-desc').value.trim(),author=document.querySelector('input[name="wish-author"]:checked').value;if(!title){alert("写个愿望标题吧！");return}const btn=event.target;btn.disabled=true;btn.innerText="许愿中...";const ok=await saveToCloud('wish',{id:Date.now(),timestamp:Date.now(),author,type,title,desc,status:'pending',comments:[]});if(ok){closeModal('modal-wish');document.getElementById('wish-title').value='';document.getElementById('wish-desc').value='';playSound('bling')}btn.disabled=false;btn.innerText="加入心愿单 ✨"}
+        function renderWishes(){const c=document.getElementById('list-wish');c.innerHTML='';if(!appData.wishes.length){c.innerHTML='<div style="text-align:center;padding:40px;color:#aaa">心愿单空空如也<br>快许个愿吧！</div>';return}const sorted=[...appData.wishes].sort((a,b)=>{if(a.status==='done'&&b.status!=='done')return 1;if(a.status!=='done'&&b.status==='done')return -1;return b.timestamp-a.timestamp});sorted.forEach(item=>{const isDone=item.status==='done',tm={buy:['🛒 想买','tag-buy'],go:['✈️ 想去','tag-go'],eat:['🍰 想吃','tag-eat'],other:['💡 其他','tag-other']},[tl,tc]=tm[item.type]||tm.other;const cmh=(item.comments||[]).map(cm=>`<div class="comment-item"><span class="comment-author">${cm.author==='liang'?'亮亮':'方方'}</span><span class="comment-text">${cm.text}</span></div>`).join('');const div=document.createElement('div');div.className=`wish-card ${isDone?'done':''}`;div.innerHTML=`<button class="wish-del" onclick="deleteFromCloud('${item.dbId}')"><i class="fas fa-trash"></i></button><div class="wish-header"><span class="wish-type-tag ${tc}">${tl}</span><span class="wish-author">${item.author==='liang'?'亮亮':'方方'} · ${new Date(item.timestamp).toLocaleDateString('zh-CN')}</span></div><div class="wish-title">${item.title}</div>${item.desc?`<div class="wish-desc">${item.desc}</div>`:''}<div class="wish-footer"><button class="wish-status-btn ${isDone?'btn-done':'btn-pending'}" onclick="toggleWishStatus('${item.dbId}')">${isDone?'✅ 已完成':'⏳ 待实现'}</button></div><div class="comment-section" style="margin-top:12px"><div class="comment-list">${cmh}</div><div class="comment-input-row"><select id="wc-author-${item.dbId}" style="padding:6px;border:1px solid #eee;border-radius:12px;font-size:.8rem"><option value="liang">亮亮</option><option value="fang">方方</option></select><input type="text" class="comment-input" id="wc-text-${item.dbId}" placeholder="评论..." onkeydown="if(event.key==='Enter')addWishComment('${item.dbId}')"><button class="comment-send" onclick="addWishComment('${item.dbId}')">发送</button></div></div>`;c.appendChild(div)})}
+        async function toggleWishStatus(dbId){const item=appData.wishes.find(w=>w.dbId==dbId);if(!item)return;item.status=item.status==='done'?'pending':'done';const ok=await updateCloud(dbId,item);if(ok){playSound('bling');showToast(item.status==='done'?'🎉 愿望达成！':'⏳ 继续加油！')}}
+        async function addWishComment(dbId){const te=document.getElementById('wc-text-'+dbId),ae=document.getElementById('wc-author-'+dbId),text=te.value.trim();if(!text)return;const item=appData.wishes.find(w=>w.dbId==dbId);if(!item)return;if(!item.comments)item.comments=[];item.comments.push({author:ae.value,text,time:Date.now()});await updateCloud(dbId,item);te.value='';playSound('bling')}
+
+        // FOOD
+        function openFoodModal(){document.getElementById('modal-food').classList.add('show');document.getElementById('f-name').value='';document.getElementById('f-note').value='';document.getElementById('food-file-previews').innerHTML='';tempFoodImages=[]}
+        async function handleFoodFiles(input){const files=Array.from(input.files),container=document.getElementById('food-file-previews');for(const file of files){if(tempFoodImages.length>=3){alert("最多3张图哦~");break}try{const base64=await compressImage(file,600,.7);const idx=tempFoodImages.length;tempFoodImages.push(base64);const el=document.createElement('div');el.className='preview-item';el.innerHTML=`<img src="${base64}"><button class="remove-file-btn" onclick="tempFoodImages.splice(${idx},1);this.parentElement.remove()">×</button>`;container.appendChild(el)}catch(e){console.error(e)}}input.value=''}
+        function renderFoods(){const c=document.getElementById('list-food');c.innerHTML='';if(!appData.foods.length){c.innerHTML='<div style="padding:20px;color:#ccc;width:100%">还没有记录哦</div>';return}[...appData.foods].reverse().forEach(i=>{const map={la:'r-la',npc:'r-npc',human:'r-human',top:'r-top',hang:'r-hang'},lbl={la:'拉完了',npc:'NPC',human:'人上人',top:'顶级',hang:'夯'};let imgHtml='';if(i.images&&i.images.length===1)imgHtml=`<img class="food-card-img" src="${i.images[0]}">`;else if(i.images&&i.images.length>1)imgHtml=`<div class="food-img-row">${i.images.map(img=>`<img class="food-img-thumb" src="${img}">`).join('')}</div>`;const el=document.createElement('div');el.className=`food-card ${map[i.rating]}`;el.innerHTML=`<button class="del-item-btn" onclick="deleteFromCloud('${i.dbId}');playSound('bling')">×</button>${imgHtml}<span class="rank-badge">${lbl[i.rating]}</span><div class="f-name">${i.name}</div><div class="f-note">${i.note||''}</div>`;c.appendChild(el)})}
+        function submitFood(){const name=document.getElementById('f-name').value,rating=document.getElementById('f-rate').value,note=document.getElementById('f-note').value;if(!name)return alert("填个名字呗");const btn=event.target;btn.disabled=true;btn.innerText="同步中...";saveToCloud('food',{id:Date.now(),timestamp:new Date().toISOString(),name,rating,note,images:tempFoodImages}).then(ok=>{if(ok){closeModal('modal-food');document.getElementById('f-name').value='';document.getElementById('f-note').value='';document.getElementById('food-file-previews').innerHTML='';tempFoodImages=[];playSound('bling')}btn.disabled=false;btn.innerText="保存并同步"})}
+
+        // LIFE
+        function renderLife(){const c=document.getElementById('list-life');c.innerHTML='';if(!appData.life.length){c.innerHTML='<div style="text-align:center;color:#ccc;padding:20px">暂无动态</div>';return}[...appData.life].reverse().forEach(p=>{const d=new Date(p.timestamp).toLocaleDateString(),div=document.createElement('div');div.className='feed-item';div.innerHTML=`<span class="feed-del" onclick="deleteFromCloud('${p.dbId}');playSound('bling')"><i class="fas fa-trash"></i></span><span class="feed-meta">${d}</span><div class="feed-text">${p.text}</div>`;c.appendChild(div)})}
+        function submitLife(){const t=document.getElementById('l-text').value;if(!t)return alert("写点东西吧");const btn=event.target;btn.disabled=true;btn.innerText="同步中...";saveToCloud('life',{id:Date.now(),timestamp:new Date().toISOString(),text:t}).then(ok=>{if(ok){closeModal('modal-life');document.getElementById('l-text').value='';playSound('bling')}btn.disabled=false;btn.innerText="发布并同步"})}
+
+        // MEDIA
+        function renderMedia(){const c=document.getElementById('list-media');c.innerHTML='';if(!appData.media.length){c.innerHTML='<div style="color:#ccc;padding:10px">空书架</div>';return}[...appData.media].reverse().forEach(m=>{const div=document.createElement('div');div.className='media-row';div.innerHTML=`<button class="del-item-btn" onclick="deleteFromCloud('${m.dbId}');playSound('bling')">×</button><div class="m-info"><div><span class="m-tag">${m.type}</span><h4>${m.title}</h4></div><div class="m-rev">"${m.rev}"</div></div>`;c.appendChild(div)})}
+        function submitMedia(){const ty=document.getElementById('m-type').value,ti=document.getElementById('m-title').value,re=document.getElementById('m-rev').value;if(!ti)return alert("标题必填");const btn=event.target;btn.disabled=true;btn.innerText="同步中...";saveToCloud('media',{id:Date.now(),timestamp:new Date().toISOString(),type:ty,title:ti,rev:re}).then(ok=>{if(ok){closeModal('modal-media');document.getElementById('m-title').value='';document.getElementById('m-rev').value='';playSound('bling')}btn.disabled=false;btn.innerText="提交并同步"})}
+
+        // MOOD
+        function renderMoods(){if(appData.moods.length>0){const last=appData.moods[appData.moods.length-1],em={happy:'😄',calm:'😇',sad:'😢',angry:'😡',tired:'😴'};const who=last.author==='fang'?'方方':'亮亮';document.getElementById('last-mood-log').innerText=`上次: ${who} ${em[last.mood]} "${last.text||'...'}"`}else document.getElementById('last-mood-log').innerText=""}
+        let selMood=null;function setupMoodListeners(){document.querySelectorAll('.e-opt').forEach(o=>{o.onclick=()=>{document.querySelectorAll('.e-opt').forEach(x=>x.classList.remove('active'));o.classList.add('active');selMood=o.dataset.val;playSound('bling')}})}
+        function saveMood(){if(!selMood)return alert("选个表情");const txt=document.getElementById('mood-text').value,author=document.querySelector('input[name="mood-author"]:checked').value,btn=event.target;btn.disabled=true;btn.innerText="同步中...";saveToCloud('mood',{id:Date.now(),timestamp:Date.now(),date:new Date().toDateString(),mood:selMood,text:txt,author}).then(ok=>{if(ok){document.getElementById('mood-text').value='';document.querySelectorAll('.e-opt').forEach(x=>x.classList.remove('active'));selMood=null;playSound('bling')}btn.disabled=false;btn.innerText="打卡"})}
+
+        // UTILS
+        function openModal(id){document.getElementById(id).classList.add('show')}
+        function closeModal(id){document.getElementById(id).classList.remove('show')}
+        function scrollToSec(id){document.getElementById(id).scrollIntoView({behavior:'smooth'});document.querySelectorAll('.nav-i').forEach(n=>n.classList.remove('active'));if(event&&event.currentTarget)event.currentTarget.classList.add('active')}
+        function showToast(msg){const t=document.createElement('div');t.innerText=msg;t.style.cssText='position:fixed;bottom:100px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.8);color:#fff;padding:10px 20px;border-radius:20px;font-size:.9rem;z-index:3000;animation:fadeInOut 2s forwards';document.body.appendChild(t);setTimeout(()=>t.remove(),2000)}
+        const ss=document.createElement("style");ss.innerText='@keyframes fadeInOut{0%{opacity:0;transform:translateY(20px)}20%{opacity:1;transform:translateY(0)}80%{opacity:1;transform:translateY(0)}100%{opacity:0;transform:translateY(-20px)}}';document.head.appendChild(ss);
+    </script>
+</body>
+</html>
